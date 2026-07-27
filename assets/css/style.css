@@ -2009,3 +2009,14 @@ textarea.form-input::-webkit-resizer { display: none; }
 .form-status.is-sending { color: var(--light-gray-70, #a0a0a0); }
 .form-status.is-success { color: hsl(145, 45%, 55%); }
 .form-status.is-error { color: var(--bittersweet-shimmer, #b95050); }
+
+/* Brief highlight when a dashboard post is opened via its shared URL */
+.dash-item {
+  scroll-margin-top: 20px;
+  transition: box-shadow 0.4s ease, border-color 0.4s ease;
+}
+
+.dash-item.is-target {
+  border-color: var(--orange-yellow-crayola, #ffdb70);
+  box-shadow: 0 0 0 2px var(--orange-yellow-crayola, #ffdb70);
+}

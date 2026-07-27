@@ -162,6 +162,36 @@ document.addEventListener('DOMContentLoaded', () => {
     return true;
   }
 
+  // Resolve a hash to either a page (e.g. #dashboards) or a specific item
+  // inside a page (e.g. #aus-university-dashboard) — opens the right tab and
+  // scrolls to that item so individual posts are directly shareable.
+  function openTarget(raw, opts = {}) {
+    const name = (raw || '').replace(/^#/, '').trim();
+    if (!name) return false;
+
+    // 1) direct page/tab match
+    if (activatePage(name, opts)) return true;
+
+    // 2) an element id living inside a page
+    const el = document.getElementById(name);
+    const parentPage = el && el.closest('[data-page]');
+    if (el && parentPage) {
+      activatePage((parentPage.dataset.page || '').trim().toLowerCase(), { updateHash: false, scroll: false });
+
+      if (opts.updateHash !== false && window.location.hash !== '#' + name) {
+        history.replaceState(null, '', '#' + name);
+      }
+
+      requestAnimationFrame(() => {
+        el.scrollIntoView({ behavior: opts.smooth === false ? 'auto' : 'smooth', block: 'start' });
+        el.classList.add('is-target');
+        setTimeout(() => el.classList.remove('is-target'), 2200);
+      });
+      return true;
+    }
+    return false;
+  }
+
   if (navigationLinks.length && pages.length) {
     navigationLinks.forEach(link => {
       link.addEventListener('click', function (e) {
@@ -172,13 +202,12 @@ document.addEventListener('DOMContentLoaded', () => {
 
     // Respond to back/forward navigation and manually edited hashes
     window.addEventListener('hashchange', () => {
-      const name = window.location.hash.replace(/^#/, '');
-      if (name) activatePage(name, { updateHash: false });
+      openTarget(window.location.hash, { updateHash: false });
     });
 
-    // On load: open the tab named in the URL hash, otherwise the first tab
+    // On load: open the tab or post named in the URL hash, otherwise the first tab
     const initial = window.location.hash.replace(/^#/, '');
-    if (!initial || !activatePage(initial, { updateHash: false, scroll: false })) {
+    if (!initial || !openTarget(initial, { updateHash: false, smooth: false })) {
       const firstName = (pages[0].dataset.page || '').trim().toLowerCase();
       activatePage(firstName, { updateHash: false, scroll: false });
     }
