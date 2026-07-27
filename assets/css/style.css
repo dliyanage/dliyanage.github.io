@@ -506,6 +506,12 @@ main {
 
 .about-text p { margin-bottom: 15px; }
 
+/* Keep inline links (e.g. news pre-print) on the same line as their text */
+.about-text a {
+  display: inline;
+  color: var(--orange-yellow-crayola);
+}
+
 
 
 /**
@@ -793,6 +799,8 @@ main {
   font-size: var(--fs-6);
   line-height: 1.3;
   margin-bottom: 7px;
+  /* Keep titles exactly as written (lowercase "of", "for", "in", etc.) */
+  text-transform: none;
 }
 
 .timeline-list span {
@@ -1986,3 +1994,18 @@ textarea.form-input::-webkit-resizer { display: none; }
   .dash-row { flex-direction: column; }
   .dash-thumb { flex-basis: auto; max-width: 260px; width: 100%; }
 }
+
+/**
+ * CONTACT FORM STATUS
+ */
+
+.form-status {
+  font-size: var(--fs-7, 13px);
+  line-height: 1.4;
+  margin-bottom: 12px;
+  min-height: 18px;
+}
+
+.form-status.is-sending { color: var(--light-gray-70, #a0a0a0); }
+.form-status.is-success { color: hsl(145, 45%, 55%); }
+.form-status.is-error { color: var(--bittersweet-shimmer, #b95050); }

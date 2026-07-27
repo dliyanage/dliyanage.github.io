@@ -90,6 +90,50 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   /* --------------------------
+     Contact form submission (Web3Forms, AJAX)
+     - posts over HTTPS, no page redirect
+     - shows inline status, resets on success
+  ---------------------------*/
+  const formStatus = q('[data-form-status]');
+
+  const setStatus = (msg, state) => {
+    if (!formStatus) return;
+    formStatus.textContent = msg;
+    formStatus.className = 'form-status' + (state ? ' is-' + state : '');
+  };
+
+  if (form && form.getAttribute('action') && form.action.includes('web3forms')) {
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!form.checkValidity()) { form.reportValidity(); return; }
+
+      const data = Object.fromEntries(new FormData(form).entries());
+      setStatus('Sending…', 'sending');
+      if (formBtn) formBtn.setAttribute('disabled', '');
+
+      try {
+        const res = await fetch('https://api.web3forms.com/submit', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+          body: JSON.stringify(data)
+        });
+        const json = await res.json();
+
+        if (json.success) {
+          setStatus('Thanks! Your message has been sent.', 'success');
+          form.reset();
+        } else {
+          setStatus(json.message || 'Something went wrong. Please try again.', 'error');
+        }
+      } catch (err) {
+        setStatus('Network error — please try again later.', 'error');
+      } finally {
+        if (formBtn) formBtn.removeAttribute('disabled');
+      }
+    });
+  }
+
+  /* --------------------------
      Page navigation (fixed)
      - robust matching (trim + lowercase)
      - removes active from all before setting
